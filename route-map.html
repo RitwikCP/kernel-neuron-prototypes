@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Route map prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;500;600;700;800&family=Overpass+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, precise, welcoming to first-time learners; an engineering school's own publishing house.
+   IDEA: the programme as a transit map; every course is a line, every week a station.
+   PICTURE: route maps: the programme map on the hub, the MLOps project line on the course home.
+   COLOUR and TYPE: white, graphite ink, one colour per course line (MLOps = route green); Overpass (from highway signage lettering) for everything, Overpass Mono for code.
+   LAYOUT: hub = poster with map; course pages = three columns (course nav, reading column, on-this-page). */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f151b);--panel:light-dark(#f3f5f8,#161e26);--ink:light-dark(#17212b,#e5eaef);
+  --soft:light-dark(#566472,#9aa8b6);--rule:light-dark(#dde2e8,#26313c);--line:light-dark(#0a7c68,#3cc5a6);
+  --line-bg:light-dark(#e3f3ef,#11302a);--try:light-dark(#fff6df,#2a2412);--try-ink:light-dark(#7a5300,#f1c766);
+  --blue:#2d5bd7;--violet:#7b49d9;--rasp:#c8325f;--amber:#c98a00;--code:light-dark(#f6f8fa,#121a21)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Overpass",system-ui,sans-serif;overflow-x:clip}
+:not(pre)>code{font:.86em "Overpass Mono",ui-monospace,monospace;background:var(--code);border:1px solid var(--rule);border-radius:4px;padding:0 4px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--line);outline-offset:2px;border-radius:4px}
+button{font:inherit;cursor:pointer}
+.proto{background:var(--ink);color:var(--bg);font-size:13px;padding:6px max(5vw,16px);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+.proto a{color:inherit}
+header.top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+.bar{display:flex;align-items:center;gap:18px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;font-size:18px;letter-spacing:-.01em}
+.brand svg{width:30px;height:30px}
+nav.main{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav.main a{text-decoration:none;padding:8px 12px;border-radius:8px;color:var(--soft);font-weight:500}
+nav.main a:hover,nav.main a[aria-current]{color:var(--ink);background:var(--panel)}
+.search{display:flex;align-items:center;gap:8px;border:1px solid var(--rule);border-radius:8px;padding:7px 12px;color:var(--soft);font-size:14px;min-width:200px;background:var(--bg)}
+.search kbd{margin-left:auto;font:12px "Overpass Mono",ui-monospace,monospace;border:1px solid var(--rule);border-radius:4px;padding:0 5px}
+.mode{border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:8px;min-width:40px;height:38px;display:grid;place-items:center}
+.menu{display:none;padding:0 12px;font-weight:600}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.1;letter-spacing:-.015em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,4.4vw,52px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(24px,2.6vw,32px);font-weight:600}
+h3{font-size:19px;font-weight:600}
+.lead{font-size:19px;color:var(--soft);max-width:60ch}
+.btn{font-family:"Overpass",system-ui,sans-serif;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 18px;border-radius:10px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);text-decoration:none;font-weight:600}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--rule)}
+.btn.line{background:var(--line);border-color:var(--line);color:#fff}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* hub */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.map{background:var(--panel);border-radius:18px;padding:18px;border:1px solid var(--rule)}
+.map svg{width:100%;height:auto;display:block}
+.map text{font:500 12px "Overpass",system-ui,sans-serif;fill:var(--ink)}
+.map .note{font-size:11px;fill:var(--soft)}
+.legend{font-size:13px;color:var(--soft);margin-top:8px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.three p{color:var(--soft);margin:.2em 0 0}
+.glyph{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--line-bg);color:var(--line);margin-bottom:12px}
+.glyph svg{width:24px;height:24px}
+.courses{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}
+.course{border:1px solid var(--rule);border-radius:14px;padding:20px;position:relative;text-decoration:none;display:flex;flex-direction:column;gap:6px}
+.course .stripe{height:6px;border-radius:3px;margin-bottom:10px}
+.course small{color:var(--soft)}
+.course.soon{color:var(--soft)}
+.course.soon .stripe{opacity:.45}
+.tag{font-size:12px;font-weight:600;border-radius:99px;padding:2px 10px;align-self:flex-start}
+.tag.live{background:var(--line-bg);color:var(--line)}
+.tag.next{background:var(--panel);color:var(--soft)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:start}
+footer{border-top:1px solid var(--rule);color:var(--soft);font-size:14px}
+footer .cols{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:24px}
+footer h4{color:var(--ink);margin:0 0 8px;font-size:14px}
+footer a{display:block;text-decoration:none;padding:2px 0}
+/* course home */
+.chero{background:var(--line-bg)}
+.route{overflow-x:auto;padding-bottom:6px}
+.route svg{display:block;min-width:900px;width:100%;height:auto}
+.route text{font:500 12px "Overpass",system-ui,sans-serif;fill:var(--ink)}
+.route .wk{font:600 11px "Overpass Mono",monospace;fill:var(--line)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:28px}
+.facts div{border-left:3px solid var(--line);padding-left:12px}
+.facts b{display:block;font-size:20px}
+.facts span{color:var(--soft);font-size:14px}
+.part{margin-top:36px}
+.part>p{color:var(--soft);margin-top:0}
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.wlist{border-top:1px solid var(--rule)}
+.wrow{display:grid;grid-template-columns:90px minmax(0,1.1fr) minmax(0,2fr) minmax(0,1fr);gap:20px;padding:16px 0;border-bottom:1px solid var(--rule);text-decoration:none;align-items:baseline}
+.wrow:hover h3{color:var(--line)}
+.wrow .n{font:600 13px "Overpass Mono",ui-monospace,monospace;color:var(--line)}
+.wrow h3{font-size:17px;margin:0}
+.wrow p{margin:0;color:var(--soft);font-size:14px}
+.wrow .lab{font-size:14px;font-weight:500}
+@media(max-width:860px){.wrow{grid-template-columns:70px minmax(0,1fr)}.wrow p,.wrow .lab{grid-column:2}}
+.week{border:1px solid var(--rule);border-radius:12px;padding:16px;text-decoration:none}
+.week:hover{border-color:var(--line)}
+.week h3{font-size:16px;margin-bottom:6px}
+.week ul{margin:0;padding-left:18px;color:var(--soft);font-size:14px}
+.week .n{font:600 12px "Overpass Mono",ui-monospace,monospace;color:var(--line)}
+/* reading layout */
+.doc{display:grid;grid-template-columns:250px minmax(0,1fr) 210px;gap:40px;max-width:1320px;margin:0 auto;padding:28px max(3vw,16px)}
+.side{position:sticky;top:80px;align-self:start;max-height:calc(100vh - 100px);overflow:auto;font-size:14px}
+.side h4{font-size:13px;color:var(--soft);margin:16px 0 6px;font-weight:600}
+.side a{display:block;text-decoration:none;padding:5px 10px;border-radius:6px;color:var(--soft)}
+.side a:hover{background:var(--panel);color:var(--ink)}
+.side a[aria-current]{background:var(--line-bg);color:var(--line);font-weight:600}
+.toc a{border-left:2px solid var(--rule);border-radius:0;padding-left:12px}
+.read{max-width:740px}
+.crumb{font-size:14px;color:var(--soft);margin-bottom:10px}
+.crumb a{text-decoration:none}
+.meta{display:flex;gap:16px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin:8px 0 24px}
+.prose{font-family:"Overpass",system-ui,sans-serif;font-size:18px;line-height:1.65}
+.prose h2{font-family:"Overpass",system-ui,sans-serif;font-size:24px;margin-top:1.8em}
+.prose h3{font-family:"Overpass",system-ui,sans-serif;font-size:18px;margin-top:1.5em}
+.prose table{width:100%;border-collapse:collapse;font:15px/1.5 "Overpass",system-ui,sans-serif;margin:1em 0}
+.prose th{text-align:left;border-bottom:2px solid var(--ink);padding:8px 10px 8px 0}
+.prose td{border-bottom:1px solid var(--rule);padding:8px 10px 8px 0;vertical-align:top}
+.term{border-bottom:2px dotted var(--line);cursor:help;position:relative}
+.term .tip{display:none;position:absolute;left:0;top:130%;width:300px;background:var(--ink);color:var(--bg);font:14px/1.5 "Overpass",system-ui,sans-serif;padding:10px 12px;border-radius:8px;z-index:3}
+.term:hover .tip,.term:focus .tip{display:block}
+.box{border-radius:12px;padding:16px 18px;margin:1.4em 0;font:16px/1.6 "Overpass",system-ui,sans-serif}
+.box.learn{background:var(--panel)}
+.box.learn ol{margin:.4em 0 0;padding-left:20px}
+.box.why{border-left:4px solid var(--line);background:var(--line-bg)}
+.cycle{margin:1.4em 0;background:var(--panel);border-radius:14px;padding:12px}
+.cycle svg{width:100%;height:auto;display:block}
+.cycle text{font:500 13px "Overpass",system-ui,sans-serif;fill:var(--ink)}
+.try{background:var(--try);border-radius:14px;padding:18px;margin:1.6em 0;font:16px/1.55 "Overpass",system-ui,sans-serif}
+.try h3{color:var(--try-ink);margin:0 0 4px}
+.try textarea{width:100%;min-height:250px;font:13.5px/1.5 "Overpass Mono",ui-monospace,monospace;background:var(--code);color:var(--ink);border:1px solid var(--rule);border-radius:8px;padding:12px;resize:vertical}
+.try pre{background:var(--ink);color:var(--bg);padding:12px;border-radius:8px;min-height:3em;white-space:pre-wrap;font:13.5px/1.5 "Overpass Mono",ui-monospace,monospace}
+.try small{color:var(--soft)}
+details.ans{border:1px solid var(--rule);border-radius:10px;padding:10px 14px;margin:8px 0;font:16px/1.55 "Overpass",system-ui,sans-serif}
+details.ans summary{cursor:pointer;font-weight:500}
+details.ans p{margin:.5em 0 0;color:var(--soft)}
+.pager{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:40px;font-size:15px}
+.pager a{border:1px solid var(--rule);border-radius:12px;padding:14px;text-decoration:none}
+.pager a:last-child{text-align:right}
+.pager small{color:var(--soft);display:block}
+/* lab */
+.labhead{background:var(--panel);border-radius:16px;padding:20px;margin-bottom:24px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:center}
+.labhead p{margin:0;color:var(--soft);font-size:15px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0;padding:0;list-style:none}
+.steps li{font-size:13px;border:1px solid var(--rule);border-radius:99px;padding:3px 10px;background:var(--bg)}
+.steps li.done{background:var(--line);color:#fff;border-color:var(--line)}
+.cmd{position:relative;margin:.8em 0 0}
+.cmd pre{background:var(--code);border:1px solid var(--rule);border-radius:10px 10px 0 0;padding:12px 70px 12px 14px;margin:0;font:14px/1.5 "Overpass Mono",ui-monospace,monospace;overflow-x:auto}
+.cmd .out{border-top:0;border-radius:0 0 10px 10px;background:var(--bg);color:var(--soft)}
+.cmd .out::before{content:"Expected output";display:block;font:500 12px "Overpass",system-ui,sans-serif;color:var(--soft);margin-bottom:4px}
+.cmd button{position:absolute;top:8px;right:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;padding:3px 10px;font-size:13px}
+.check{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:1.2em 0;font:16px/1.5 "Overpass",system-ui,sans-serif}
+.check svg{flex:none;width:22px;height:22px;color:var(--line);margin-top:1px}
+details.help{border:1px solid var(--rule);border-radius:10px;padding:10px 14px;font:15px/1.5 "Overpass",system-ui,sans-serif;margin:1em 0}
+details.help summary{cursor:pointer;font-weight:600}
+.donebtn{margin-top:14px}
+@media(max-width:1100px){.doc{grid-template-columns:220px minmax(0,1fr)}.toc{display:none}}
+@media(max-width:860px){.menu{display:grid}#mode{margin-left:auto}nav.main{display:none;order:9;width:100%;margin:0;flex-direction:column}nav.main.open{display:flex}.hero,.split{grid-template-columns:1fr}.three{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.doc{grid-template-columns:1fr}.side{position:static;max-height:none}.side.course{display:none}.labhead{grid-template-columns:1fr}footer .cols{grid-template-columns:1fr 1fr}.search{display:none}}
+@media(max-width:600px){.prose{font-size:17px}.pager{grid-template-columns:1fr}.pager a:last-child{text-align:left}.prose table{font-size:13px}.term .tip{width:240px}}
+@media(prefers-reduced-motion:no-preference){.route .track{stroke-dasharray:860;stroke-dashoffset:860;animation:draw 1.6s ease-out forwards}}
+@keyframes draw{to{stroke-dashoffset:0}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="proto"><span>Prototype of direction B, Route map. Real Week 1 content; other weeks show titles only.</span><span><a href="#home">Hub</a> · <a href="#mlops">Course</a> · <a href="#week-1">Week 1</a> · <a href="#t1">Session T1</a> · <a href="#lab-1">Lab 1</a></span></div>
+<header class="top"><div class="bar">
+  <a class="brand" href="#home" aria-label="Kernel and Neuron home"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="currentColor"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="12.5" y="3" width="7" height="7" rx="1.5"/><rect x="22" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="12.5" width="7" height="7" rx="1.5"/><rect x="22" y="12.5" width="7" height="7" rx="1.5"/><rect x="3" y="22" width="7" height="7" rx="1.5"/><rect x="12.5" y="22" width="7" height="7" rx="1.5"/><rect x="22" y="22" width="7" height="7" rx="1.5"/></g><circle cx="16" cy="16" r="4.2" fill="#0a7c68"/></svg>Kernel &amp; Neuron</a>
+  <nav class="main" id="mainnav" aria-label="Main"><a href="#home" data-nav="home">Courses</a><a href="#mlops" data-nav="mlops">MLOps</a><a href="#home-learn" data-nav="learn">How to learn</a><a href="#home-teach" data-nav="teach">Teach with us</a></nav>
+  <div class="search" role="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Search all courses<kbd>/</kbd></div>
+  <button class="mode" id="mode" aria-label="Switch light or dark mode" title="Light or dark"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg></button>
+  <button class="mode menu" id="menu" aria-expanded="false" aria-controls="mainnav">Menu</button>
+</div></header>
+
+<main>
+<!-- HUB -->
+<section id="v-home" data-view="home">
+  <div class="band"><div class="wrap hero">
+    <div>
+      <h1>Open courses in computing and artificial intelligence</h1>
+      <p class="lead">University courses, written to be learned from on your own. Read the notes, run the examples in your browser, and build real projects with the same tools engineers use.</p>
+      <div class="row" style="margin-top:22px"><a class="btn line" href="#mlops">Start with MLOps</a><a class="btn ghost" href="#home-learn">How it works</a></div>
+    </div>
+    <div class="map">
+      <svg viewBox="0 0 640 360" role="img" aria-labelledby="mapt"><title id="mapt">The programme as a route map: the MLOps line is open, four other lines are planned</title>
+        <g fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M40 300 H220 L300 220 H600" stroke="#0a7c68"/>
+          <path d="M40 60 H180 L260 140 L300 220" stroke="var(--blue)" stroke-dasharray="2 13" opacity=".8"/>
+          <path d="M40 140 H260 L340 60 H600" stroke="var(--violet)" stroke-dasharray="2 13" opacity=".8"/>
+          <path d="M300 220 L380 300 H600" stroke="var(--rasp)" stroke-dasharray="2 13" opacity=".8"/>
+        </g>
+        <g fill="var(--bg)" stroke="#0a7c68" stroke-width="4">
+          <circle cx="40" cy="300" r="9"/><circle cx="120" cy="300" r="9"/><circle cx="220" cy="300" r="9"/><circle cx="300" cy="220" r="13"/><circle cx="420" cy="220" r="9"/><circle cx="510" cy="220" r="9"/><circle cx="600" cy="220" r="11"/>
+        </g>
+        <g fill="var(--bg)" stroke="var(--soft)" stroke-width="3"><circle cx="40" cy="60" r="7"/><circle cx="40" cy="140" r="7"/><circle cx="600" cy="60" r="7"/><circle cx="600" cy="300" r="7"/></g>
+        <text x="40" y="328" text-anchor="middle">Notebook</text><text x="120" y="328" text-anchor="middle">Tracked</text><text x="220" y="328" text-anchor="middle">Web service</text>
+        <text x="318" y="250">Containers</text><text x="420" y="248" text-anchor="middle">CI</text><text x="510" y="248" text-anchor="middle">Kubernetes</text><text x="600" y="250" text-anchor="middle">Monitoring</text>
+        <text x="56" y="52">Programming foundations</text><text x="56" y="132">Machine learning</text><text x="560" y="52" text-anchor="end">Deep learning</text><text x="584" y="292" text-anchor="end">Data systems</text>
+        <text x="436" y="200" style="font-weight:700;fill:#0a7c68">MLOps: open now</text>
+        <text class="note" x="20" y="22">Solid line: open now. Dotted lines: example future courses.</text>
+      </svg>
+    </div>
+  </div></div>
+  <div class="band" id="home-learn" style="background:var(--panel)"><div class="wrap">
+    <h2>Three ways to learn, on every page</h2>
+    <div class="three" style="margin-top:20px">
+      <div><div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-4a2 2 0 0 0-2 2"/></svg></div><h3>Read</h3><p>Complete notes for every session, in plain English. Key terms explain themselves when you point at them, and each session ends with questions and answers.</p></div>
+      <div><div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 5v14l11-7z"/></svg></div><h3>Try</h3><p>Run the session's demonstration right in the page. Change a number, run it again, and see what happens. Nothing to install.</p></div>
+      <div><div class="glyph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18v12H3zM8 7V4h8v3"/></svg></div><h3>Build</h3><p>Weekly labs open a full Linux machine in your browser with one click. You build one real project from the first week to the last.</p></div>
+    </div>
+  </div></div>
+  <div class="band"><div class="wrap">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">Courses</h2><span style="color:var(--soft);font-size:14px">One course open now. More are being prepared.</span></div>
+    <div class="courses" style="margin-top:20px">
+      <a class="course" href="#mlops"><div class="stripe" style="background:#0a7c68"></div><span class="tag live">Open now</span><h3>MLOps: from notebook to production</h3><small>14 weeks · 42 sessions · 14 labs</small><span>Take one credit-risk model all the way to a monitored service on Kubernetes.</span></a>
+      <div class="course soon"><div class="stripe" style="background:var(--blue)"></div><span class="tag next">Planned</span><h3>Programming foundations</h3><small>Example of a future course</small></div>
+      <div class="course soon"><div class="stripe" style="background:var(--violet)"></div><span class="tag next">Planned</span><h3>Machine learning</h3><small>Example of a future course</small></div>
+      <div class="course soon"><div class="stripe" style="background:var(--rasp)"></div><span class="tag next">Planned</span><h3>Deep learning</h3><small>Example of a future course</small></div>
+    </div>
+  </div></div>
+  <div class="band" id="home-teach" style="background:var(--line-bg)"><div class="wrap split">
+    <div><h2>Teach with us</h2><p class="lead">Every course is open: notes under CC BY 4.0 and code under the MIT licence. Use a course with your own class, suggest a fix, or bring a new course to the map.</p></div>
+    <div class="row" style="justify-content:flex-end"><a class="btn" href="#home-teach">Use a course in your class</a><a class="btn ghost" href="#home-teach">How to contribute</a></div>
+  </div></div>
+</section>
+
+<!-- COURSE HOME -->
+<section id="v-mlops" data-view="mlops" hidden>
+  <div class="band chero"><div class="wrap">
+    <div class="crumb"><a href="#home">Courses</a> / MLOps</div>
+    <h1>MLOps: from notebook to production</h1>
+    <p class="lead">A model creates value only when people use it. In 14 weeks you take one credit-risk model from a single script to a tested, containerised, monitored service, and learn why each step matters.</p>
+    <div class="row" style="margin:22px 0 26px"><a class="btn line" href="#week-1">Start Week 1</a><a class="btn ghost" href="#mlops">Get set up (5 minutes)</a></div>
+    <div class="route" tabindex="0" aria-label="The course project, week by week">
+      <svg viewBox="0 0 900 120" role="img" aria-labelledby="rt"><title id="rt">The project route: one station per week, from project set-up in Week 1 to a drift report in Week 14</title>
+        <line class="track" x1="30" y1="50" x2="870" y2="50" stroke="var(--line)" stroke-width="8" stroke-linecap="round"/>
+        <g id="stations"></g>
+      </svg>
+    </div>
+    <div class="facts"><div><b>14 weeks</b><span>about 5 hours a week</span></div><div><b>42 sessions</b><span>one hour of reading each</span></div><div><b>14 labs</b><span>two hours each, in your browser</span></div><div><b>Free</b><span>notes, code and labs</span></div></div>
+  </div></div>
+  <div class="band"><div class="wrap split">
+    <div><h2>Who it is for</h2><p>Students and engineers who can train a model in Python and want to learn what happens next. You need basic machine learning and Python. Every tool, from Git to Kubernetes, is taught from the beginning.</p></div>
+    <div><h2>What you will build</h2><p>One project in a Git repository: training scripts, an experiment log, a web service, automated tests, a Docker image, a continuous integration workflow, Kubernetes files, a drift check, a model card and a governance sheet.</p></div>
+  </div></div>
+  <div class="band" style="padding-top:0"><div class="wrap" id="parts"></div></div>
+</section>
+
+<!-- WEEK -->
+<section id="v-week-1" data-view="week-1" hidden>
+  <div class="doc">
+    <aside class="side course" aria-label="Course"></aside>
+    <div class="read">
+      <div class="crumb"><a href="#home">Courses</a> / <a href="#mlops">MLOps</a> / Week 1</div>
+      <h1>Week 1: the model after the notebook</h1>
+      <p class="lead" style="font-size:18px">Why a good test score is where the work begins, what MLOps means, and the risks it reduces. In the lab you set up the project you will grow for 14 weeks.</p>
+      <div class="weeks" style="margin-top:24px" id="w1list"></div>
+      <div class="pager"><a href="#mlops"><small>Back to</small>Course home</a><a href="#t1"><small>Start</small>T1: What happens to a model after the notebook?</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- SESSION T1 -->
+<section id="v-t1" data-view="t1" hidden>
+  <div class="doc">
+    <aside class="side course" aria-label="Course"></aside>
+    <article class="read">
+      <div class="crumb"><a href="#home">Courses</a> / <a href="#mlops">MLOps</a> / <a href="#week-1">Week 1</a> / T1</div>
+      <h1>What happens to a model after the notebook?</h1>
+      <div class="meta"><span>Session T1</span><span>About 1 hour</span><span>No prerequisites</span></div>
+      <div class="box learn"><b>What you will learn</b><ol><li>The difference between a model in a notebook and a model that people use every day.</li><li>The tasks that must be done after a model is trained.</li><li>The bank case study that we will use for the whole course.</li><li>What the word "MLOps" is about.</li></ol></div>
+      <div class="prose">
+        <div class="box why"><b>Why this matters for our bank project.</b> In your earlier courses, your work ended when your model had a good test score. In this course, that is where the work begins. The bank does not need a notebook; it needs a service that its branch officers can use every day.</div>
+        <h2 id="s1">1. The notebook is not the end</h2>
+        <table><thead><tr><th>In your earlier courses</th><th>In a real organisation</th></tr></thead><tbody>
+          <tr><td>One person builds and uses the model</td><td>Many people with different skills are involved</td></tr>
+          <tr><td>The data is a fixed file</td><td>New data arrives every day</td></tr>
+          <tr><td>The model runs once, inside a notebook</td><td>The model must answer requests at any time</td></tr>
+          <tr><td>Success = a good test score</td><td>Success = good decisions over a long time, with no harm to people</td></tr>
+          <tr><td>Nobody asks how you got the result</td><td>Managers, auditors and regulators may ask how the model was built</td></tr></tbody></table>
+        <p>Three reasons why a model that worked in a notebook can fail later. <b>The world changes:</b> the model learned patterns from past data, and if customers begin to behave differently, its answers become worse even though nobody changed the code. <b>Software changes:</b> a different library version on another computer can change the results. <b>People depend on the result:</b> if a model affects who gets credit, a wrong answer affects a real person.</p>
+        <div class="try" id="try">
+          <h3>Try it: when the world changes</h3>
+          <p style="margin:0 0 10px">This trains a small model on invented customers, then scores new customers whose habits have changed. Press Run, then change <code>1.5</code> to <code>0.5</code> and run again.</p>
+          <textarea id="code" spellcheck="false" aria-label="Python code">import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+
+rng = np.random.default_rng(0)
+
+def customers(n, shift=0.0):
+    late = rng.poisson(1 + shift, n)      # months of late payment
+    usage = rng.uniform(0, 1, n)          # share of the credit limit used
+    risk = -3 + 0.9 * late + 1.5 * usage - 0.6 * shift * late
+    default = rng.uniform(size=n) &lt; 1 / (1 + np.exp(-risk))
+    return np.c_[late, usage], default
+
+X, y = customers(5000)
+model = LogisticRegression().fit(X, y)
+
+for label, shift in [("Customers like the training data", 0.0),
+                     ("A year later, habits changed", 1.5)]:
+    Xn, yn = customers(5000, shift)
+    auc = roc_auc_score(yn, model.predict_proba(Xn)[:, 1])
+    print(f"{label:34s} ROC AUC = {auc:.3f}")</textarea>
+          <div class="row" style="margin:10px 0"><button class="btn" id="run" type="button">Run</button><small id="runnote">Runs Python in your browser. The first run downloads about 15 MB.</small></div>
+          <pre id="out" aria-live="polite">Press Run to see the output.</pre>
+          <small>The customers are invented for this demonstration. The course labs use the real credit card data.</small>
+        </div>
+        <h2 id="s2">2. Our case study: credit card default</h2>
+        <p>A bank issues credit cards. Some customers do not pay the required amount on time. This is called a <span class="term" tabindex="0">default<span class="tip">Not paying the required amount of a bill on time. In our data: did the customer default the next month? 1 = yes, 0 = no.</span></span>, and it costs the bank money. The risk team wants a <span class="term" tabindex="0">model<span class="tip">The result of training: a function, learned from data, that takes inputs and returns an output, here the probability that a customer will not pay.</span></span> that estimates, for each customer, the probability of default next month. You are the bank's new data science team: your job is to build the model <i>and</i> to make it usable, safe and reliable.</p>
+        <table><tbody><tr><td>Dataset</td><td>Default of Credit Card Clients, UCI Machine Learning Repository (Yeh and Lien, 2009)</td></tr><tr><td>Rows</td><td>30,000 customers, 23 input columns</td></tr><tr><td>Licence</td><td>CC BY 4.0: free to use, the source must be named</td></tr></tbody></table>
+        <h2 id="s3">3. The life cycle of a model</h2>
+        <div class="cycle"><svg viewBox="0 0 780 220" role="img" aria-labelledby="cy"><title id="cy">The life cycle: business problem, data, build, deploy, monitor, improve, and back to the start</title>
+          <g id="cyc"></g></svg></div>
+        <p><b>Important:</b> <span class="term" tabindex="0">deployment<span class="tip">Putting a model into the production environment so that it can be used.</span></span> is not the last step. After it come monitoring, improvement or retraining, and finally retirement.</p>
+        <h2 id="s4">Summary</h2>
+        <p>A model creates value only when it is used to make real decisions. Using a model in an organisation brings many tasks besides training, and <span class="term" tabindex="0">MLOps<span class="tip">Machine learning operations: the practices, tools and team arrangements that make the life cycle of models reliable, repeatable and controlled.</span></span> is about doing them in a reliable, repeatable and controlled way.</p>
+        <h2 id="s5">Check your understanding</h2>
+        <details class="ans"><summary>1. In one sentence, what is "production"?</summary><p>The real setting in which the model is used to make decisions for real people or real business processes.</p></details>
+        <details class="ans"><summary>2. Give two reasons why a model that worked well in a notebook may give poor results after deployment.</summary><p>Any two of: the new data is different from the training data; the software versions on the server are different; the inputs arrive in a different format; the model is used for a purpose it was not built for.</p></details>
+        <details class="ans"><summary>3. True or false: deployment is the last stage of a model's life cycle.</summary><p>False. After deployment come monitoring, improvement or retraining, and finally retirement of the model.</p></details>
+      </div>
+      <div class="pager"><a href="#week-1"><small>Previous</small>Week 1 overview</a><a href="#lab-1"><small>Next in the prototype</small>Lab 1: Setting up the project</a></div>
+    </article>
+    <nav class="side toc" aria-label="On this page"><h4>On this page</h4><a href="#s1">The notebook is not the end</a><a href="#try">Try it</a><a href="#s2">Our case study</a><a href="#s3">The life cycle</a><a href="#s4">Summary</a><a href="#s5">Check your understanding</a></nav>
+  </div>
+</section>
+
+<!-- LAB 1 -->
+<section id="v-lab-1" data-view="lab-1" hidden>
+  <div class="doc">
+    <aside class="side course" aria-label="Course"></aside>
+    <article class="read">
+      <div class="crumb"><a href="#home">Courses</a> / <a href="#mlops">MLOps</a> / <a href="#week-1">Week 1</a> / Lab 1</div>
+      <h1>Lab 1: setting up the project</h1>
+      <div class="meta"><span>About 2 hours</span><span>Terminal, Python environment, data and Git</span></div>
+      <div class="labhead">
+        <div><b>Your lab machine</b><p>A Linux computer in your browser with Python, Git and Docker ready. Free with a GitHub account. Prefer your own computer? Follow the setup guide instead.</p>
+          <ul class="steps" id="steps" aria-label="Your progress"></ul></div>
+        <a class="btn line" href="#lab-1">Open in Codespaces</a>
+      </div>
+      <div class="prose">
+        <p>In this lab you set up the project you will develop for the whole course: a virtual environment with exact library versions, the data with a checksum that proves which file you used, and Git to record every change.</p>
+        <h2 id="pa">Part A: the terminal <small style="font:400 15px 'Overpass',system-ui,sans-serif;color:var(--soft)">15 minutes</small></h2>
+        <p>The terminal is a program in which you control the computer by typing commands. Almost all MLOps tools, from Git to Kubernetes, are used from the terminal, so we start here. Type each command and press Enter.</p>
+        <div class="cmd"><pre>mkdir -p ~/mlops
+cd ~/mlops
+pwd</pre><pre class="out">/home/student/mlops</pre><button type="button" data-copy="mkdir -p ~/mlops&#10;cd ~/mlops&#10;pwd">Copy</button></div>
+        <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg><div><b>Stop and check.</b> <code>pwd</code> shows a path that ends in <code>/mlops</code>. Your user name may differ.</div></div>
+        <button class="btn ghost donebtn" type="button" data-part="A">Mark Part A as done</button>
+        <h2 id="pb">Part B: project folder and virtual environment <small style="font:400 15px 'Overpass',system-ui,sans-serif;color:var(--soft)">20 minutes</small></h2>
+        <p>A <span class="term" tabindex="0">virtual environment<span class="tip">A separate folder with its own copy of Python and its own installed libraries, used by one project only, so that exact versions can be fixed.</span></span> lets this project fix its own library versions. Models are sensitive to versions, as you saw in T1.</p>
+        <div class="cmd"><pre>mkdir credit-default-mlops
+cd credit-default-mlops
+python3 -m venv .venv
+source .venv/bin/activate
+python --version</pre><pre class="out">Python 3.12.3</pre><button type="button" data-copy="mkdir credit-default-mlops&#10;cd credit-default-mlops&#10;python3 -m venv .venv&#10;source .venv/bin/activate&#10;python --version">Copy</button></div>
+        <div class="check"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5 9-10"/></svg><div><b>Stop and check.</b> Your prompt now starts with <code>(.venv)</code>.</div></div>
+        <details class="help"><summary>Something went wrong?</summary><p><b>"The virtual environment was not created successfully"</b> means the venv module is missing. In Codespaces this cannot happen; on your own Ubuntu computer run <code>sudo apt install python3-venv</code> and try again.</p></details>
+        <button class="btn ghost donebtn" type="button" data-part="B">Mark Part B as done</button>
+        <h2 id="pc">Parts C to F</h2>
+        <p style="color:var(--soft)">In the full site: the data and its checksum, recording the project with Git, the first script, and Git branches. Each part has the same layout: steps, expected output, a check, and help if something goes wrong.</p>
+        <h2 id="cw">Check your work</h2>
+        <ul><li>Your project folder has a <code>.venv</code> folder and a <code>requirements.txt</code>.</li><li><code>git log --oneline</code> shows your commits.</li><li>The data file's SHA-256 checksum matches the one in <code>data/README.md</code>.</li></ul>
+      </div>
+      <div class="pager"><a href="#t1"><small>Previous</small>T1: What happens to a model after the notebook?</a><a href="#mlops"><small>Back to</small>Course home</a></div>
+    </article>
+    <nav class="side toc" aria-label="On this page"><h4>On this page</h4><a href="#pa">Part A: the terminal</a><a href="#pb">Part B: virtual environment</a><a href="#pc">Parts C to F</a><a href="#cw">Check your work</a></nav>
+  </div>
+</section>
+</main>
+
+<footer class="band"><div class="wrap cols">
+  <div><b style="color:var(--ink)">Kernel &amp; Neuron</b><p>Open courses in computing and artificial intelligence. Notes CC BY 4.0, code MIT. Course data: Default of Credit Card Clients, UCI Machine Learning Repository, CC BY 4.0.</p></div>
+  <div><h4>Learn</h4><a href="#home">Courses</a><a href="#home-learn">How to learn</a><a href="#mlops">MLOps</a></div>
+  <div><h4>Teach</h4><a href="#home-teach">Use a course</a><a href="#home-teach">Contribute</a></div>
+  <div><h4>Project</h4><a href="#home">About</a><a href="#home">Licence</a><a href="#home">GitHub</a></div>
+</div></footer>
+
+<script>
+{
+const weeks=[
+ ["The model after the notebook",["T1 What happens to a model after the notebook?","T2 What is MLOps, and how is it different from DevOps?","T3 MLOps to reduce risk"],"Lab 1 Setting up the project","Project + Git"],
+ ["Responsibility and people",["T4 Responsible AI and MLOps for scale","T5 People of MLOps: experts and data scientists","T6 People of MLOps: engineers, risk managers, architects"],"Lab 2 The model zoo","Model zoo"],
+ ["Development and deployment",["T7 Model development begins","T8 Features, experiments, reproducibility","T9 Productionalisation and deployment"],"Lab 3 Configuration files and MLflow","MLflow"],
+ ["Monitoring and governance",["T10 Monitoring","T11 Iteration and life cycle","T12 Governance, and Part 1 revision"],"Lab 4 A web service with Flask","Flask API"],
+ ["Developing models",["T13 What a model is, and what it needs","T14 Data exploration and features","T15 Experiments, evaluation, fairness, versions"],"Lab 5 Input checks, a form and a log","Checks + log"],
+ ["Preparing for production",["T16 Runtime environments and performance","T17 Model risk, quality assurance, testing","T18 ML security and risk mitigation"],"Lab 6 Automatic tests with pytest","Tests"],
+ ["Deploying to production",["T19 CI/CD pipelines and version control","T20 ML artifacts and the testing pipeline","T21 Deployment strategies, containers, scaling"],"Lab 7 The service in a container","Docker"],
+ ["Monitoring and feedback",["T22 Two levels of monitoring","T23 Ground truth and input drift","T24 Drift tests and online evaluation"],"Lab 8 A safer image, Compose, a registry","Compose"],
+ ["Model governance",["T25 Matching governance to risk","T26 AI regulations and responsible AI","T27 A governance template, and Part 2 revision"],"Lab 9 Copies, rolling updates, rollback","Swarm"],
+ ["Example: credit risk",["T28 Scores and the definition of bad","T29 Selection bias and calibration","T30 Review, monitoring, deployment in banks"],"Lab 10 Canary release and blue-green","Canary"],
+ ["Example: recommendations",["T31 From rules to collaborative filtering","T32 Customer data and experiments","T33 One pipeline for many clients"],"Lab 11 Continuous integration","CI"],
+ ["Example: consumption forecast",["T34 Power systems and group forecasts","T35 Models for each horizon, and monitoring","T36 The three cases in one table"],"Lab 12 The service on Kubernetes","Kubernetes"],
+ ["Our case, end to end",["T37 Governance and a model card","T38 A monitoring plan","T39 A deployment and risk plan"],"Lab 13 Health checks and autoscaling","Autoscaling"],
+ ["Drift and the whole life cycle",["T40 Drift in our service","T41 The life cycle and MLOps at scale","T42 Revision and self-assessment"],"Lab 14 From a push to a drift report","Drift report"]];
+const parts=[["Part 1: MLOps, what and why","Why models need operations, the people involved, and the key features of MLOps.",0,4],["Part 2: MLOps, how","Developing, testing, deploying, monitoring and governing a model.",4,9],["Part 3: MLOps by example","Credit risk, recommendations and forecasting, then our own case taken to the end.",9,14]];
+const esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const link=i=>i===0?"#week-1":"#mlops";
+document.getElementById("parts").innerHTML=parts.map(([t,d,a,b])=>`<div class="part"><h2>${t}</h2><p>${d}</p><div class="wlist">${weeks.slice(a,b).map((w,k)=>{const i=a+k;return `<a class="wrow" href="${link(i)}"><span class="n">Week ${i+1}</span><h3>${esc(w[0])}</h3><p>${w[1].map(esc).join("<br>")}</p><span class="lab">${esc(w[2])}</span></a>`}).join("")}</div></div>`).join("");
+const st=document.getElementById("stations");
+st.innerHTML=weeks.map((w,i)=>{const x=30+i*(840/13);const up=i%2===0;return `<circle cx="${x}" cy="50" r="${i===0||i===13?10:8}" fill="var(--bg)" stroke="var(--line)" stroke-width="4"/><text class="wk" x="${x}" y="${up?24:84}" text-anchor="middle">W${i+1}</text><text x="${x}" y="${up?38:100}" text-anchor="middle">${esc(w[3])}</text>`}).join("");
+const sideHTML=cur=>`<h4>MLOps</h4><a href="#mlops">Course home</a><a href="#mlops">Get set up</a>`+weeks.map((w,i)=>i===0?`<h4>Week 1</h4><a href="#week-1"${cur==="week-1"?' aria-current="page"':""}>Overview</a><a href="#t1"${cur==="t1"?' aria-current="page"':""}>T1 After the notebook</a><a href="#t1">T2 What is MLOps?</a><a href="#t1">T3 Reducing risk</a><a href="#lab-1"${cur==="lab-1"?' aria-current="page"':""}>Lab 1 Setting up</a>`:`<a href="#mlops">Week ${i+1}: ${esc(w[0])}</a>`).join("")+`<h4>Reference</h4><a href="#mlops">Glossary</a><a href="#mlops">Resources</a>`;
+document.getElementById("w1list").innerHTML=[["T1","What happens to a model after the notebook?","1 hour","#t1"],["T2","What is MLOps, and how is it different from DevOps?","1 hour","#t1"],["T3","MLOps to reduce risk","1 hour","#t1"],["Lab 1","Setting up the project: terminal, Python environment, data and Git","2 hours","#lab-1"]].map(([n,t,h,u])=>`<a class="week" href="${u}"><span class="n">${n} · ${h}</span><h3>${t}</h3></a>`).join("");
+const cyc=["Business problem","Data","Build and evaluate","Deploy","Monitor","Improve or retrain"];
+document.getElementById("cyc").innerHTML=cyc.map((c,i)=>{const x=70+i*128;return `<rect x="${x-58}" y="70" width="116" height="54" rx="12" fill="${i===3?'var(--line)':'var(--bg)'}" stroke="var(--line)" stroke-width="2"/><text x="${x}" y="101" text-anchor="middle" style="${i===3?'fill:#fff;font-weight:600':''}">${c}</text>`+(i<5?`<path d="M${x+60} 97 h6" stroke="var(--line)" stroke-width="2" marker-end="url(#ah)"/>`:"")}).join("")+`<defs><marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 10 5 0 10z" fill="var(--line)"/></marker></defs><path d="M710 124 V170 H70 V128" fill="none" stroke="var(--line)" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#ah)"/><text x="390" y="192" text-anchor="middle" style="fill:var(--soft)">and back to the start, until the model is retired</text><text x="390" y="44" text-anchor="middle" style="fill:var(--soft)">Deployment is in the middle of the cycle, not at the end</text>`;
+const views=[...document.querySelectorAll("[data-view]")];
+function show(){let h=location.hash.slice(1)||"home";let target=h;if(h.startsWith("home-"))target="home";
+  const v=views.find(s=>s.dataset.view===target);
+  if(!v){const el=document.getElementById(h);if(el){const holder=el.closest("[data-view]");views.forEach(s=>s.hidden=s!==holder);holder.querySelectorAll(".side.course").forEach(a=>a.innerHTML=sideHTML(holder.dataset.view));el.scrollIntoView();}return}
+  views.forEach(s=>s.hidden=s!==v);v.querySelectorAll(".side.course").forEach(a=>a.innerHTML=sideHTML(target));
+  document.querySelectorAll("nav.main a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.nav===(target==="home"?(h==="home-learn"?"learn":h==="home-teach"?"teach":"home"):"mlops")));
+  if(h.startsWith("home-"))document.getElementById(h).scrollIntoView();else window.scrollTo(0,0);}
+addEventListener("hashchange",show);show();
+const menu=document.getElementById("menu"),nav=document.getElementById("mainnav");
+menu.addEventListener("click",()=>{const o=nav.classList.toggle("open");menu.setAttribute("aria-expanded",o)});
+nav.addEventListener("click",e=>{if(e.target.closest("a")){nav.classList.remove("open");menu.setAttribute("aria-expanded","false")}});
+const root=document.documentElement;
+document.getElementById("mode").addEventListener("click",()=>{const dark=root.dataset.theme?root.dataset.theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;root.dataset.theme=dark?"light":"dark"});
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied"}catch(e){b.textContent="Select and copy"}setTimeout(()=>b.textContent="Copy",1600)}));
+const labParts=["A","B","C","D","E","F"];let done=[];
+try{done=JSON.parse(localStorage.getItem("kn-lab1")||"[]")}catch(e){}
+const drawSteps=()=>{document.getElementById("steps").innerHTML=labParts.map(p=>`<li class="${done.includes(p)?"done":""}">Part ${p}${done.includes(p)?" ✓":""}</li>`).join("");document.querySelectorAll("[data-part]").forEach(b=>b.textContent=done.includes(b.dataset.part)?`Part ${b.dataset.part} done ✓`:`Mark Part ${b.dataset.part} as done`)};
+drawSteps();
+document.querySelectorAll("[data-part]").forEach(b=>b.addEventListener("click",()=>{const p=b.dataset.part;done=done.includes(p)?done.filter(x=>x!==p):[...done,p];try{localStorage.setItem("kn-lab1",JSON.stringify(done))}catch(e){}drawSteps()}));
+let py=null;const out=document.getElementById("out"),runBtn=document.getElementById("run"),note=document.getElementById("runnote");
+runBtn.addEventListener("click",async()=>{runBtn.disabled=true;
+  try{if(!py){out.textContent="Loading Python and scikit-learn in your browser…";
+      await new Promise((ok,bad)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";s.onload=ok;s.onerror=()=>bad(new Error("Python could not be loaded. Check your connection and press Run again."));document.head.appendChild(s)});
+      const lim=(p)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("Python is taking too long to download. Check your connection and press Run again.")),180000))]);py=await lim((async()=>{const p=await loadPyodide();await p.loadPackage(["numpy","scikit-learn"]);return p})());note.textContent="Python is ready. Edit the code and run it again."}
+    out.textContent="Running…";let buf="";py.setStdout({batched:t=>buf+=t+"\n"});py.setStderr({batched:t=>buf+=t+"\n"});
+    await py.runPythonAsync(document.getElementById("code").value);out.textContent=buf||"(no output)";
+  }catch(e){out.textContent=String(e.message||e).split("\n").slice(-4).join("\n")}
+  runBtn.disabled=false});
+}
+</script>
+</body>
+</html>

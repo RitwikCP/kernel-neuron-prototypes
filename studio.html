@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Studio prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&family=Red+Hat+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, encouraging, energetic; a learning studio for first-year students and curious outsiders.
+   IDEA: the course as a studio of chunky building blocks; each week is a tile you complete.
+   PICTURE: big geometric blocks on a marigold field, tiles per week, progress rings.
+   COLOUR and TYPE: marigold, deep pine, mint and coral on white and soft grey; Lexend for everything, Red Hat Mono for code.
+   LAYOUT: icon rail on the left for course pages, rounded cards, a side column for progress and quick checks. */
+:root{color-scheme:light;--gold:#f5b82e;--pine:#0e3b43;--mint:#cfefe6;--coral:#c9432a;--peach:#fbd9d1;--sand:#fde7c0;--grey:#f3f6f6;--soft:#4c6870;--white:#ffffff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--white);color:var(--pine);font:17px/1.6 "Lexend",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--coral);outline-offset:3px;border-radius:8px}
+button{font:inherit;cursor:pointer}
+.proto{background:var(--pine);color:#fff;font-size:13px;padding:6px 5vw;display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between}
+.bar{display:flex;align-items:center;gap:20px;padding:16px 5vw;flex-wrap:wrap;background:var(--gold)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;text-decoration:none}
+.logo span{width:34px;height:34px;border-radius:10px;background:var(--pine);display:grid;place-items:center}
+.logo i{width:12px;height:12px;border-radius:50%;background:var(--gold);display:block}
+.bar nav{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.bar nav a{text-decoration:none;font-weight:500;padding:8px 14px;border-radius:99px}
+.bar nav a[aria-current]{background:var(--pine);color:var(--gold)}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:52px;padding:0 26px;border-radius:16px;background:var(--pine);color:#fff;font-weight:700;text-decoration:none;border:0;font-size:17px}
+.btn.alt{background:#fff;color:var(--pine)}
+.btn.gold{background:var(--gold);color:var(--pine)}
+.hero{background:var(--gold);padding:30px 5vw 70px;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:40px;align-items:center}
+.hero h1{font-size:clamp(40px,5vw,60px);line-height:1.02;font-weight:800;letter-spacing:-.03em;margin:0 0 16px}
+.hero p{font-size:19px;margin:0 0 26px;max-width:34ch}
+.art{position:relative;height:360px}
+.art .sq{position:absolute;border-radius:22px}
+.cont{position:absolute;right:4%;bottom:-6px;background:#fff;border-radius:22px;padding:18px 20px;width:290px;box-shadow:0 18px 40px rgba(14,59,67,.18);text-decoration:none}
+.cont small{color:var(--soft);font-size:13px}
+.cont b{display:block;font-size:17px;margin:2px 0 10px}
+.meter{height:10px;border-radius:99px;background:var(--grey);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--coral)}
+.sec{padding:56px 5vw}
+.sec h2{font-size:34px;font-weight:800;letter-spacing:-.02em;margin:0 0 22px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.tile{border-radius:24px;padding:22px;min-height:220px;display:flex;flex-direction:column;gap:8px;text-decoration:none}
+.tile h3{font-size:22px;line-height:1.15;margin:auto 0 0;font-weight:700}
+.pill{align-self:flex-start;font-size:13px;font-weight:600;border-radius:99px;padding:4px 12px;background:#fff;color:var(--pine)}
+.tile p{margin:0;font-size:14px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.step{background:var(--grey);border-radius:24px;padding:24px}
+.ic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;margin-bottom:14px}
+.step h3{font-size:21px;margin:0 0 6px}
+.step p{margin:0;color:var(--soft);font-size:16px}
+footer{background:var(--pine);color:#dbe9ea;padding:30px 5vw;font-size:14px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+/* course shell */
+.shell{display:flex;flex-wrap:wrap;background:var(--grey);min-height:70vh}
+.rail{flex:0 0 84px;background:var(--pine);display:flex;flex-direction:column;align-items:center;gap:14px;padding:18px 0}
+.rail a{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;color:#cfe0e2;text-decoration:none}
+.rail a[aria-current]{background:var(--gold);color:var(--pine)}
+.main{flex:999 1 560px;padding:26px 4vw 50px}
+.crumb{font-size:14px;color:var(--soft);margin-bottom:14px}
+.crumb a{text-decoration:none;font-weight:500}
+.paper{background:#fff;border-radius:28px;padding:34px 38px}
+.paper h1{font-size:clamp(30px,3.6vw,42px);line-height:1.08;font-weight:800;letter-spacing:-.025em;margin:6px 0 10px}
+.paper h2{font-size:24px;font-weight:700;margin:28px 0 8px}
+.paper p{margin:0 0 14px}
+.tag{display:inline-block;background:var(--mint);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;align-items:start}
+.side{display:flex;flex-direction:column;gap:18px}
+.box{background:#fff;border-radius:24px;padding:20px}
+.box h3{margin:0 0 10px;font-size:18px}
+.ring{display:flex;align-items:center;gap:14px}
+.weekstrip{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+.weekstrip a{display:flex;align-items:center;gap:8px;background:#fff;border-radius:99px;padding:8px 16px 8px 8px;text-decoration:none;font-size:15px;font-weight:500}
+.weekstrip a i{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:700;background:var(--grey)}
+.weekstrip a[aria-current]{background:var(--pine);color:#fff}
+.weekstrip a[aria-current] i{background:var(--gold);color:var(--pine)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 6px}
+.chip{background:var(--grey);border:0;border-radius:12px;padding:6px 12px;font-size:14px;font-weight:500;color:var(--pine)}
+.chip[aria-pressed=true]{background:var(--pine);color:#fff}
+.def{background:var(--mint);border-radius:16px;padding:12px 14px;font-size:15px;margin:0 0 14px}
+table{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:15px;margin:6px 0 16px}
+th{text-align:left;font-weight:700;padding:6px 12px}
+td{background:var(--grey);padding:10px 12px;vertical-align:top}
+td:first-child{border-radius:12px 0 0 12px}td:last-child{border-radius:0 12px 12px 0}
+.try{background:var(--pine);color:#fff;border-radius:24px;padding:22px;margin:22px 0}
+.try h3{margin:0 0 6px;font-size:20px}
+.try p{color:#cfe0e2;font-size:15px;margin:0 0 12px}
+.try textarea{width:100%;min-height:260px;background:#0a2c32;color:#fff;border:0;border-radius:14px;padding:14px;font:13.5px/1.5 "Red Hat Mono",ui-monospace,monospace;resize:vertical}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.res div{background:#fff;color:var(--pine);border-radius:16px;padding:12px 14px}
+.res b{display:block;font-size:30px;font-weight:800}
+.res small{font-size:13px;color:var(--soft)}
+.try pre{background:#0a2c32;border-radius:14px;padding:12px;font:13px/1.5 "Red Hat Mono",ui-monospace,monospace;white-space:pre-wrap;margin:12px 0 0;color:#cfe0e2}
+.cycle{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.cycle span{border-radius:14px;padding:10px 14px;background:var(--grey);font-weight:600;font-size:15px}
+.cycle span.on{background:var(--gold)}
+.quiz{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.quiz button{width:100%;text-align:left;border:2px solid var(--grey);background:#fff;border-radius:14px;padding:10px 12px;font-size:15px;color:var(--pine)}
+.quiz button.ok{border-color:#1f7a55;background:#e8f7f0}
+.quiz button.no{border-color:var(--coral);background:#fdeeea}
+.fb{font-size:14px;margin:8px 0 0;min-height:1.4em}
+.next{background:var(--gold);border-radius:24px;padding:20px;text-decoration:none;display:block}
+.next small{font-weight:600}
+.next b{display:block;font-size:19px;margin-top:4px}
+.wtiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.wt{border-radius:22px;padding:18px;min-height:150px;display:flex;flex-direction:column;gap:6px;text-decoration:none;background:#fff}
+.wt .n{font-weight:800;font-size:28px;line-height:1}
+.wt b{font-size:16px;line-height:1.25}
+.wt small{font-size:13px;color:var(--soft);margin-top:auto}
+.wt.open{background:var(--pine);color:#fff}
+.wt.open small{color:#cfe0e2}
+.big4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card4{background:#fff;border-radius:24px;padding:24px;text-decoration:none;display:flex;flex-direction:column;gap:6px;min-height:180px}
+.card4 .k{font-weight:700;font-size:14px;color:var(--soft)}
+.card4 h3{font-size:22px;margin:0;line-height:1.2}
+.card4.lab{background:var(--pine);color:#fff}
+.card4.lab .k{color:var(--gold)}
+.parts{display:flex;flex-direction:column;gap:14px}
+.part{background:#fff;border-radius:24px;padding:22px}
+.part h2{margin:0 0 6px;font-size:22px}
+.part .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cmd{position:relative;margin:12px 0 0}
+.cmd pre{background:var(--pine);color:#fff;border-radius:14px 14px 0 0;padding:14px 80px 14px 14px;margin:0;font:14px/1.5 "Red Hat Mono",ui-monospace,monospace;overflow-x:auto}
+.cmd .out{background:var(--grey);color:var(--pine);border-radius:0 0 14px 14px}
+.cmd .out::before{content:"You should see";display:block;font:600 12px "Lexend",system-ui,sans-serif;color:var(--soft);margin-bottom:2px}
+.cmd button{position:absolute;top:10px;right:10px;border:0;border-radius:10px;background:var(--gold);color:var(--pine);font-weight:700;font-size:13px;padding:4px 12px}
+.ok-box{background:var(--mint);border-radius:16px;padding:12px 14px;margin:12px 0 0;font-size:15px}
+.done{border:2px solid var(--pine);background:#fff;color:var(--pine);border-radius:14px;min-height:44px;padding:0 16px;font-weight:700}
+.done[aria-pressed=true]{background:var(--pine);color:#fff}
+:not(pre)>code{font:.9em "Red Hat Mono",ui-monospace,monospace;background:var(--grey);padding:1px 5px;border-radius:6px}
+@media(max-width:1000px){.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.steps{grid-template-columns:1fr}.art{height:300px}.big4{grid-template-columns:1fr}}
+@media(max-width:640px){.rail{flex:1 1 100%;flex-direction:row;justify-content:center;padding:10px}.paper{padding:22px}.tiles{grid-template-columns:1fr}.res{grid-template-columns:1fr}.cont{width:250px}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="proto"><span>Prototype of direction C, Studio. Real Week 1 content; other weeks show titles only.</span><span><a href="#home">Home</a> · <a href="#mlops">Course</a> · <a href="#week-1">Week 1</a> · <a href="#t1">Session T1</a> · <a href="#lab-1">Lab 1</a></span></div>
+<header class="bar"><a class="logo" href="#home"><span><i></i></span>Kernel &amp; Neuron</a><nav aria-label="Main"><a href="#home" data-nav="home">Learn</a><a href="#mlops" data-nav="mlops">MLOps</a><a href="#home-week" data-nav="how">How it works</a><a href="#home-teach" data-nav="teach">Teach</a></nav></header>
+<main>
+<section data-view="home">
+  <div class="hero">
+    <div><h1>Learn computing and AI by building it</h1><p>Free university courses with notes, demos that run in your browser, and weekly labs on a real Linux machine.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#mlops">Start MLOps</a><a class="btn alt" href="#home-courses">See all courses</a></div></div>
+    <div class="art" aria-hidden="true">
+      <div class="sq" style="left:6%;top:8%;width:120px;height:120px;background:var(--pine)"></div>
+      <div class="sq" style="left:32%;top:0;width:180px;height:180px;background:#fff"></div>
+      <div class="sq" style="left:66%;top:12%;width:110px;height:110px;background:var(--coral);border-radius:50%"></div>
+      <div class="sq" style="left:14%;top:48%;width:150px;height:150px;background:var(--mint);border-radius:50%"></div>
+      <div class="sq" style="left:44%;top:56%;width:90px;height:90px;background:var(--pine);border-radius:50%"></div>
+    </div>
+  </div>
+  <div class="sec" id="home-courses"><h2>Courses</h2>
+    <div class="tiles">
+      <a class="tile" href="#mlops" style="background:var(--pine);color:#fff"><span class="pill">Open now</span><p style="color:#cfe0e2">14 weeks, 14 labs</p><h3>MLOps: from notebook to production</h3></a>
+      <div class="tile" style="background:var(--mint)"><span class="pill">Planned</span><p>Example future course</p><h3>Programming foundations</h3></div>
+      <div class="tile" style="background:var(--sand)"><span class="pill">Planned</span><p>Example future course</p><h3>Machine learning</h3></div>
+      <div class="tile" style="background:var(--peach)"><span class="pill">Planned</span><p>Example future course</p><h3>Deep learning</h3></div>
+    </div></div>
+  <div class="sec" id="home-week" style="padding-top:0"><h2>How a week works</h2>
+    <div class="steps">
+      <div class="step"><div class="ic" style="background:var(--gold)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0e3b43" stroke-width="2.2" aria-hidden="true"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-4a2 2 0 0 0-2 2"/></svg></div><h3>Read three short sessions</h3><p>About an hour each, with key ideas, examples and a quick check at the end.</p></div>
+      <div class="step"><div class="ic" style="background:var(--mint)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0e3b43" stroke-width="2.2" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></div><h3>Try the demos</h3><p>Python runs in the page. Change a number, run it again and watch the result move.</p></div>
+      <div class="step"><div class="ic" style="background:var(--peach)"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#0e3b43" stroke-width="2.2" aria-hidden="true"><path d="M3 7h18v12H3zM8 7V4h8v3"/></svg></div><h3>Build in the lab</h3><p>One click opens a Linux machine in your browser. Your project grows every week.</p></div>
+    </div></div>
+  <div class="sec" id="home-teach" style="padding-top:0"><div style="background:var(--mint);border-radius:28px;padding:30px;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center"><div><h2 style="margin:0 0 6px">Teach with us</h2><p style="margin:0;max-width:56ch">Every course is open: notes CC BY 4.0, code MIT. Use a course with your class or help improve it.</p></div><a class="btn" href="#home-teach">How to use a course</a></div></div>
+</section>
+
+<section data-view="mlops" hidden>
+  <div class="hero" style="padding-bottom:50px">
+    <div><p class="pill" style="margin:0 0 14px;display:inline-block">Open now, free</p><h1>MLOps: from notebook to production</h1><p style="max-width:44ch">In 14 weeks you take one credit-risk model from a single script to a tested, containerised, monitored service, and learn why each step matters.</p><div style="display:flex;gap:12px;flex-wrap:wrap"><a class="btn" href="#week-1">Start Week 1</a><a class="btn alt" href="#mlops">Set up in 5 minutes</a></div></div>
+    <div style="background:#fff;border-radius:28px;padding:24px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px">
+      <div style="background:var(--grey);border-radius:18px;padding:16px"><b style="font-size:30px;display:block">14</b>weeks, about 5 hours each</div>
+      <div style="background:var(--grey);border-radius:18px;padding:16px"><b style="font-size:30px;display:block">42</b>sessions of about an hour</div>
+      <div style="background:var(--grey);border-radius:18px;padding:16px"><b style="font-size:30px;display:block">14</b>labs in your browser</div>
+      <div style="background:var(--mint);border-radius:18px;padding:16px"><b style="font-size:30px;display:block">1</b>project you keep</div>
+    </div>
+  </div>
+  <div class="sec"><h2>Your 14 weeks</h2><div class="wtiles" id="wtiles"></div></div>
+  <div class="sec" style="padding-top:0"><div class="steps"><div class="step"><h3>Who it is for</h3><p>Anyone who can train a model in Python and wants to learn what happens next. Every tool is taught from the beginning.</p></div><div class="step"><h3>What you will build</h3><p>Training scripts, an experiment log, a web service, tests, a Docker image, CI, Kubernetes files and a drift report.</p></div><div class="step"><h3>What you need</h3><p>A browser and a free GitHub account. Basic machine learning and Python.</p></div></div></div>
+</section>
+
+<section data-view="week-1" hidden>
+  <div class="shell"><nav class="rail" aria-label="Course"></nav><div class="main">
+    <div class="crumb"><a href="#mlops">MLOps</a> / Week 1</div>
+    <div class="grid2"><div>
+      <div class="paper" style="margin-bottom:18px"><span class="tag">Week 1 of 14, about 5 hours</span><h1>The model after the notebook</h1><p>Why a good test score is where the work begins, what MLOps means, and the risks it reduces. In the lab you set up the project you will grow for 14 weeks.</p></div>
+      <div class="big4">
+        <a class="card4" href="#t1"><span class="k">T1, 1 hour</span><h3>What happens to a model after the notebook?</h3><span style="color:var(--soft);font-size:15px">The bank case and the life cycle of a model</span></a>
+        <a class="card4" href="#t1"><span class="k">T2, 1 hour</span><h3>What is MLOps, and how is it different from DevOps?</h3><span style="color:var(--soft);font-size:15px">A model is code plus data</span></a>
+        <a class="card4" href="#t1"><span class="k">T3, 1 hour</span><h3>MLOps to reduce risk</h3><span style="color:var(--soft);font-size:15px">Four risks and how to rate them</span></a>
+        <a class="card4 lab" href="#lab-1"><span class="k">Lab 1, 2 hours</span><h3>Set up the project</h3><span style="color:#cfe0e2;font-size:15px">Terminal, Python environment, data and Git</span></a>
+      </div></div>
+      <aside class="side"><div class="box"><h3>Your week</h3><div class="ring wkring"></div></div><a class="next" href="#t1"><small>Start here</small><b>T1: What happens to a model after the notebook?</b></a></aside>
+    </div></div></div>
+</section>
+
+<section data-view="t1" hidden>
+  <div class="shell"><nav class="rail" aria-label="Course"></nav><div class="main">
+    <div class="weekstrip" aria-label="This week"><a href="#t1" aria-current="page"><i>T1</i>After the notebook</a><a href="#t1"><i>T2</i>What is MLOps?</a><a href="#t1"><i>T3</i>Reducing risk</a><a href="#lab-1"><i>L1</i>Lab: set up the project</a></div>
+    <div class="grid2">
+      <article class="paper">
+        <span class="tag">MLOps, Week 1, about 1 hour</span>
+        <h1>What happens to a model after the notebook?</h1>
+        <p>In your earlier courses, your work ended when your model had a good test score. In this course, that is where the work begins. The bank needs a service its branch officers can use every day, that stays correct for months and can be explained.</p>
+        <div class="chips" role="group" aria-label="Key ideas: press one to see what it means"><button class="chip" type="button" data-def="The real setting in which a model is used to make decisions for real people or real business processes.">Production</button><button class="chip" type="button" data-def="Putting a model into the production environment so that it can be used.">Deployment</button><button class="chip" type="button" data-def="All the stages a model passes through: problem, data, building, deployment, monitoring, retraining and finally retirement.">Life cycle</button><button class="chip" type="button" data-def="The practices, tools and team arrangements that make the life cycle of models reliable, repeatable and controlled.">MLOps</button></div>
+        <p class="def" id="def" aria-live="polite">Press a key idea to see what it means.</p>
+        <h2>The notebook is not the end</h2>
+        <table><thead><tr><th>In your earlier courses</th><th>In a real organisation</th></tr></thead><tbody><tr><td>One person builds and uses the model</td><td>Many people with different skills</td></tr><tr><td>The data is a fixed file</td><td>New data arrives every day</td></tr><tr><td>Success is a good test score</td><td>Success is good decisions over a long time</td></tr><tr><td>Nobody asks how you got it</td><td>Auditors and regulators may ask</td></tr></tbody></table>
+        <p>The world changes, so patterns learned from past data stop holding. Software changes, so another library version can give other results. And people depend on the answer: a wrong score can refuse someone credit.</p>
+        <div class="try" id="try"><h3>Try it: when the world changes</h3><p>Train on invented customers, then score customers whose habits have changed. Press Run, then change <code style="background:#0a2c32;color:#fff">1.5</code> to <code style="background:#0a2c32;color:#fff">0.5</code>.</p>
+          <textarea id="code" spellcheck="false" aria-label="Python code">import numpy as np
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import roc_auc_score
+
+rng = np.random.default_rng(0)
+
+def customers(n, shift=0.0):
+    late = rng.poisson(1 + shift, n)      # months of late payment
+    usage = rng.uniform(0, 1, n)          # share of the credit limit used
+    risk = -3 + 0.9 * late + 1.5 * usage - 0.6 * shift * late
+    default = rng.uniform(size=n) &lt; 1 / (1 + np.exp(-risk))
+    return np.c_[late, usage], default
+
+X, y = customers(5000)
+model = LogisticRegression().fit(X, y)
+
+for label, shift in [("Customers like the training data", 0.0),
+                     ("A year later, habits changed", 1.5)]:
+    Xn, yn = customers(5000, shift)
+    auc = roc_auc_score(yn, model.predict_proba(Xn)[:, 1])
+    print(f"{label:34s} ROC AUC = {auc:.3f}")</textarea>
+          <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px"><button class="btn gold" id="run" type="button">Run it</button><span id="runnote" style="font-size:14px;color:#cfe0e2">Python runs in your browser. First run downloads about 15 MB.</span></div>
+          <div class="res" id="res" hidden><div><small>Customers like the training data</small><b id="r1">–</b></div><div><small>A year later, habits changed</small><b id="r2" style="color:var(--coral)">–</b></div></div>
+          <pre id="out" aria-live="polite">Press Run to see the output.</pre></div>
+        <h2>Our case: credit card default</h2>
+        <p>A bank wants the probability that each customer misses next month's payment, so branch officers can call customers who may need a payment plan. The data: 30,000 customers from the UCI Machine Learning Repository, free to use under CC BY 4.0.</p>
+        <h2>The life cycle of a model</h2>
+        <div class="cycle"><span>Business problem</span><span>Data</span><span>Build</span><span class="on">Deploy</span><span>Monitor</span><span>Improve</span></div>
+        <p>Deployment sits in the middle of the cycle. After it come monitoring, retraining and, one day, retirement.</p>
+      </article>
+      <aside class="side">
+        <div class="box"><h3>Your week</h3><div class="ring wkring"></div></div>
+        <div class="box"><h3>Quick check</h3><p style="font-size:15px;margin:0 0 10px">Is deployment the last stage of a model's life?</p><ul class="quiz"><li><button type="button" data-ans="no">Yes, the work is done</button></li><li><button type="button" data-ans="ok">No: monitoring and retraining follow</button></li></ul><p class="fb" id="fb" aria-live="polite"></p></div>
+        <a class="next" href="#lab-1"><small>Next up</small><b>Lab 1: Set up the project</b></a>
+      </aside>
+    </div></div></div>
+</section>
+
+<section data-view="lab-1" hidden>
+  <div class="shell"><nav class="rail" aria-label="Course"></nav><div class="main">
+    <div class="weekstrip" aria-label="This week"><a href="#t1"><i>T1</i>After the notebook</a><a href="#t1"><i>T2</i>What is MLOps?</a><a href="#t1"><i>T3</i>Reducing risk</a><a href="#lab-1" aria-current="page"><i>L1</i>Lab: set up the project</a></div>
+    <div class="grid2"><div class="parts">
+      <div class="paper"><span class="tag">Lab 1, about 2 hours</span><h1>Set up the project</h1><p>A virtual environment with exact library versions, the data with a checksum that proves which file you used, and Git to record every change. This project grows for all 14 weeks.</p><a class="btn" href="#lab-1">Open in Codespaces</a><p style="font-size:14px;color:var(--soft);margin:10px 0 0">A Linux machine in your browser with Python, Git and Docker ready. Free with a GitHub account.</p></div>
+      <div class="part"><div class="row"><h2>Part A: the terminal</h2><span class="tag">15 min</span></div><p style="margin:0">The terminal is where almost every MLOps tool is used. Type each command and press Enter.</p>
+        <div class="cmd"><pre>mkdir -p ~/mlops
+cd ~/mlops
+pwd</pre><pre class="out">/home/student/mlops</pre><button type="button" data-copy="mkdir -p ~/mlops&#10;cd ~/mlops&#10;pwd">Copy</button></div>
+        <p class="ok-box"><b>Check:</b> <code>pwd</code> ends in <code>/mlops</code>. Your user name may differ.</p>
+        <p style="margin:14px 0 0"><button class="done" type="button" data-part="A" aria-pressed="false">Mark Part A done</button></p></div>
+      <div class="part"><div class="row"><h2>Part B: a virtual environment</h2><span class="tag">20 min</span></div><p style="margin:0">A virtual environment gives this project its own Python and exact library versions.</p>
+        <div class="cmd"><pre>mkdir credit-default-mlops
+cd credit-default-mlops
+python3 -m venv .venv
+source .venv/bin/activate
+python --version</pre><pre class="out">Python 3.12.3</pre><button type="button" data-copy="mkdir credit-default-mlops&#10;cd credit-default-mlops&#10;python3 -m venv .venv&#10;source .venv/bin/activate&#10;python --version">Copy</button></div>
+        <p class="ok-box"><b>Check:</b> your prompt starts with <code>(.venv)</code>.</p>
+        <details style="margin-top:10px;font-size:15px"><summary style="cursor:pointer;font-weight:600">Something went wrong?</summary><p style="margin:6px 0 0">"The virtual environment was not created successfully" means the venv module is missing. On your own Ubuntu computer run <code>sudo apt install python3-venv</code>.</p></details>
+        <p style="margin:14px 0 0"><button class="done" type="button" data-part="B" aria-pressed="false">Mark Part B done</button></p></div>
+      <div class="part" style="background:transparent;border:2px dashed #b9cdd0"><h2>Parts C to F</h2><p style="margin:0;color:var(--soft)">In the full course: the data and its checksum, Git, the first script and branches, each as a card like these.</p></div>
+    </div>
+    <aside class="side"><div class="box"><h3>Lab progress</h3><div class="meter" style="height:14px"><i id="labbar" style="width:0"></i></div><p id="labtxt" style="font-size:14px;color:var(--soft);margin:8px 0 0"></p></div><div class="box"><h3>Check your work</h3><ul style="margin:0;padding-left:18px;font-size:15px"><li>A <code>.venv</code> folder and a <code>requirements.txt</code></li><li><code>git log --oneline</code> shows your commits</li><li>The data checksum matches</li></ul></div><a class="next" href="#mlops"><small>Back to</small><b>Your 14 weeks</b></a></aside>
+    </div></div></div>
+</section>
+</main>
+<footer><span>Kernel &amp; Neuron. Notes CC BY 4.0, code MIT.</span><span>Course data: UCI Machine Learning Repository, CC BY 4.0.</span></footer>
+<script>
+{
+const ms=["Project + Git","Model zoo","MLflow","Flask service","Input checks","Tests","Docker","Compose","Swarm","Canary release","CI","Kubernetes","Autoscaling","Drift report"];
+const wt=["The model after the notebook","Responsibility and people","Development and deployment","Monitoring and governance","Developing models","Preparing for production","Deploying to production","Monitoring and feedback","Model governance","Example: credit risk","Example: recommendations","Example: consumption forecast","Our case, end to end","Drift and the whole life cycle"];
+const cols=["#ffffff","#cfefe6","#fde7c0","#fbd9d1"];
+document.getElementById("wtiles").innerHTML=wt.map((t,i)=>`<a class="wt${i===0?" open":""}" href="${i===0?"#week-1":"#mlops"}" style="${i===0?"":"background:"+cols[i%4]}"><span class="n">${i+1}</span><b>${t}</b><small>Lab: ${ms[i]}${i===0?" · open":""}</small></a>`).join("");
+const railHTML=`<a href="#mlops" aria-label="Course weeks"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg></a><a href="#t1" data-r="t1" aria-label="Sessions"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M4 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-4a2 2 0 0 0-2 2"/></svg></a><a href="#lab-1" data-r="lab-1" aria-label="Labs"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 7h18v12H3zM8 7V4h8v3"/></svg></a><a href="#mlops" aria-label="Glossary"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 4h11l3 3v13H5z"/><path d="M9 10h6M9 14h6"/></svg></a>`;
+let done=[];try{done=JSON.parse(localStorage.getItem("knC-week1")||"[]")}catch(e){}
+const save=()=>{try{localStorage.setItem("knC-week1",JSON.stringify(done))}catch(e){}};
+function drawProgress(){const n=done.length;const c=2*Math.PI*15;const dash=(Math.min(n,4)/4)*c;
+  document.querySelectorAll(".wkring").forEach(r=>r.innerHTML=`<svg width="64" height="64" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="15" fill="none" stroke="#f3f6f6" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#c9432a" stroke-width="5" stroke-dasharray="${dash} ${c}" transform="rotate(-90 18 18)" stroke-linecap="round"/></svg><div><b>${Math.min(n,4)} of 4 done</b><br><span style="color:var(--soft);font-size:14px">Saved in this browser only</span></div>`);
+  const lab=done.filter(x=>x.startsWith("lab")).length;document.getElementById("labbar").style.width=(lab/6*100)+"%";document.getElementById("labtxt").textContent=`${lab} of 6 parts done`;
+  document.querySelectorAll("[data-part]").forEach(b=>{const on=done.includes("lab"+b.dataset.part);b.setAttribute("aria-pressed",on);b.textContent=on?`Part ${b.dataset.part} done ✓`:`Mark Part ${b.dataset.part} done`})}
+document.querySelectorAll("[data-part]").forEach(b=>b.addEventListener("click",()=>{const k="lab"+b.dataset.part;done=done.includes(k)?done.filter(x=>x!==k):[...done,k];save();drawProgress()}));
+const views=[...document.querySelectorAll("[data-view]")];
+function show(){const h=location.hash.slice(1)||"home";let v=views.find(s=>s.dataset.view===h);let scrollTo=null;
+  if(!v){const el=document.getElementById(h);v=el?el.closest("[data-view]"):views[0];scrollTo=el}
+  views.forEach(s=>s.hidden=s!==v);
+  v.querySelectorAll(".rail").forEach(r=>{r.innerHTML=railHTML;r.querySelectorAll("a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.r===v.dataset.view||(!a.dataset.r&&a.getAttribute("aria-label")==="Course weeks"&&v.dataset.view==="week-1")))});
+  if(v.dataset.view==="t1"&&!done.includes("t1")){done=[...done,"t1"];save()}
+  drawProgress();
+  const navKey=v.dataset.view==="home"?(h==="home-week"?"how":h==="home-teach"?"teach":"home"):"mlops";
+  document.querySelectorAll(".bar nav a").forEach(a=>a.toggleAttribute("aria-current",a.dataset.nav===navKey));
+  if(scrollTo)scrollTo.scrollIntoView();else window.scrollTo(0,0)}
+addEventListener("hashchange",show);show();
+const def=document.getElementById("def");
+document.querySelectorAll(".chip").forEach(c=>c.addEventListener("click",()=>{document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===c));def.textContent=c.textContent+": "+c.dataset.def}));
+document.querySelectorAll(".quiz button").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".quiz button").forEach(x=>x.className="");const ok=b.dataset.ans==="ok";b.className=ok?"ok":"no";document.getElementById("fb").textContent=ok?"Right. After deployment come monitoring, retraining and, one day, retirement.":"Not quite. Deployment sits in the middle of the life cycle. Try the other answer."}));
+document.querySelectorAll("[data-copy]").forEach(b=>b.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(b.dataset.copy);b.textContent="Copied"}catch(e){b.textContent="Select to copy"}setTimeout(()=>b.textContent="Copy",1600)}));
+let py=null;const out=document.getElementById("out"),runBtn=document.getElementById("run"),note=document.getElementById("runnote");
+runBtn.addEventListener("click",async()=>{runBtn.disabled=true;
+  try{if(!py){out.textContent="Loading Python and scikit-learn in your browser…";
+    await new Promise((ok,bad)=>{const s=document.createElement("script");s.src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js";s.onload=ok;s.onerror=()=>bad(new Error("Python could not be loaded. Check your connection and press Run again."));document.head.appendChild(s)});
+    const lim=(p)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(new Error("Python is taking too long to download. Check your connection and press Run again.")),180000))]);py=await lim((async()=>{const p=await loadPyodide();await p.loadPackage(["numpy","scikit-learn"]);return p})());note.textContent="Python is ready. Edit the code and run it again."}
+    out.textContent="Running…";let buf="";py.setStdout({batched:t=>buf+=t+"\n"});py.setStderr({batched:t=>buf+=t+"\n"});
+    await py.runPythonAsync(document.getElementById("code").value);out.textContent=buf||"(no output)";
+    const m=[...buf.matchAll(/ROC AUC = ([0-9.]+)/g)].map(x=>x[1]);if(m.length>=2){document.getElementById("res").hidden=false;document.getElementById("r1").textContent=m[0];document.getElementById("r2").textContent=m[1]}}
+  catch(e){out.textContent=String(e.message||e).split("\n").slice(-4).join("\n")}
+  runBtn.disabled=false});
+}
+</script>
+</body>
+</html>
